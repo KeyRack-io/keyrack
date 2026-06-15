@@ -1,9 +1,12 @@
 name: Docker multi-arch
 
+# Builds the `:edge` / `:main` / `:sha-...` images for the default branch and
+# build-only validation on PRs. RELEASE (version-tag) images are published by
+# release.yml, which gates the push on the E2E suite — so this workflow does
+# NOT trigger on tags.
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
 
@@ -41,19 +44,13 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # latest=auto tags `:latest` only for the highest NON-prerelease
-          # semver tag, so prereleases (e.g. 0.2.0-beta.1) never become latest.
-          flavor: |
-            latest=auto
           tags: |
             type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
             type=sha
             type=raw,value=edge,enable={{is_default_branch}}
 
-      # Publish on every push to main (`:edge`, `:main`, `:sha-...`) and on
-      # release tags (`:1.2.3`, `:1.2`, `:latest`). PRs build only, no push.
+      # Publish on every push to main (`:edge`, `:main`, `:sha-...`). PRs build
+      # only, no push. Version-tag releases are handled by release.yml.
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
