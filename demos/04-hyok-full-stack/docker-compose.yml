@@ -85,11 +85,13 @@ services:
 
   demo:
     image: curlimages/curl:8.10.1
+    user: "0:0"
     depends_on:
       keyrack:
         condition: service_healthy
     volumes:
       - ./scripts:/scripts:ro
+      - hsm-tokens:/hsm-tokens
     entrypoint: /bin/sh
     command: ["/scripts/run-demo.sh"]
 
