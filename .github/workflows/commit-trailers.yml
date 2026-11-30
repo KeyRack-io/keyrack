@@ -28,9 +28,12 @@ jobs:
             range="$BASE..$HEAD"
           fi
           pattern='^co-authored-by:.*(cursor|claude|anthropic|copilot|openai|chatgpt|codex|gemini|grok|devin|aider)'
-          bad=$(git log --format='%H' "$range" | while read -r c; do
-            git log -1 --format='%B' "$c" | grep -Eiq "$pattern" && echo "$c"
-          done || true)
+          commits=$(git log --format='%H' "$range")
+          bad=""
+          for c in $commits; do
+            msg=$(git log -1 --format='%B' "$c")
+            if grep -Eiq "$pattern" <<< "$msg"; then bad="$bad $c"; fi
+          done
           if [ -n "$bad" ]; then
             echo "Remove tool Co-authored-by trailers from these commits:"
             echo "$bad"

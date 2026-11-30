@@ -71,12 +71,12 @@ KeyRack's compliance posture is fundamentally determined by which cryptographic 
 
 | Framework | Readiness | Deployment mode | Primary gaps | Effort to close |
 |---|---|---|---|---|
-| **FIPS 140-3** | Partial | PKCS#11 path only | BLAKE3 used internally (not FIPS-approved); RustCrypto not CMVP-validated; no power-up self-tests | High |
+| **FIPS 140-3** | Not validated | — | KeyRack ships no CMVP-validated module, and a backend certificate does not validate KeyRack; BLAKE3 used internally (not FIPS-approved); no power-up self-tests | High |
 | **SOC 2 Type II** | Strong | Both | Policy documentation templates | Low |
 | **PCI-DSS v4.0** | Partial | PKCS#11 path required | Split knowledge / dual control not surfaced in software; cryptoperiod enforcement | Medium |
 | **HIPAA** | Strong | Both | — | Low |
-| **GDPR** | Strong | Both | Key destruction certificate; DPIA template | Low |
-| **NIST SP 800-57** | Mostly aligned | Both | No "Compromised" key state; RSA-2048 deprecation; no PQC algorithms | Medium |
+| **GDPR** | Partial | Both | No tested erasure workflow; key destruction certificate; DPIA template | Medium |
+| **NIST SP 800-57** | Mostly aligned | Both | RSA-2048 deprecation; no PQC algorithms | Medium |
 | **eIDAS** | Significant gaps | PKCS#11 path required | RSA-PSS absent; no SAM integration; no QSCD certification; no PQC | High |
 | **Common Criteria** | Not evaluated | PKCS#11 path required | Formal Security Target; EAL evaluation; zeroization completeness | Very High |
 

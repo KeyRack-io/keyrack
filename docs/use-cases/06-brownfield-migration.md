@@ -81,8 +81,12 @@ builds on that.
 ## What is ready and what remains
 
 Core 0.5.0 includes multiple named providers, routing, per-version provider
-bindings, and same-provider data `ReEncrypt` between existing Core-managed keys.
-Cross-provider re-encryption and wrapped-key transport are not implemented.
+bindings, and data `ReEncrypt` between existing Core-managed keys. Within one
+provider it uses the provider's re-encrypt; across providers the service
+decrypts on the source and encrypts on the destination, so the plaintext is in
+service memory during the call. Cross-provider wrapped-key transport, which
+would avoid that, is not implemented, and managed-key migration across
+providers is refused.
 SoftHSM is
 a supported production software token, protected by storage permissions and
 its PIN, with no hardware boundary. Hardware HSMs over PKCS#11 are not yet

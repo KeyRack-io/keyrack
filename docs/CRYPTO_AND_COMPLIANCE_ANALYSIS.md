@@ -458,24 +458,22 @@ NIST SP 800-57 Part 1 (Revision 5, current; Revision 6 in IPD as of December 202
 | Pre-activation | `Creating` | KeyRack's `Creating` state covers async HSM provisioning |
 | Active | `Enabled` | Full encrypt + decrypt |
 | Deactivated | `Disabled` | Decrypt only (data recovery); new encrypt blocked |
-| Compromised | _(not modeled)_ | **Gap**: KeyRack lacks a distinct "compromised" state |
+| Compromised | `Compromised` | Entered via `ReportKeyCompromise`; encrypt and decrypt are refused, verify remains allowed. Compromise history persists across later lifecycle changes |
 | Destroyed | `Destroyed` | Material erased |
-| Destroyed-Compromised | _(not modeled)_ | **Gap** |
+| Destroyed-Compromised | `Destroyed` with compromise history | Reported as Destroyed Compromised over KMIP |
 
 #### Where are the gaps?
 
 | Gap | Severity | Notes |
 |---|---|---|
-| No "Compromised" key state | **Medium** | SP 800-57 distinguishes compromised keys from deactivated keys. KeyRack would need a `Compromised` state that blocks all operations (not just encrypt). |
 | RSA-2048 offers only 112-bit security | **Medium** | Per SP 800-131A Rev 3, 112-bit algorithms face deprecation by 2030. RSA-2048 should be flagged with a warning. |
 | No PQC algorithm support | **Medium** | SP 800-57 Rev 6 adds PQC; KeyRack should add ML-KEM, ML-DSA, SLH-DSA. |
 | No key archival state | Low | SP 800-57 has an archival state for verification-only. KeyRack's `Disabled` partially covers this. |
 
 #### What would be needed to close them?
 
-1. **Add `Compromised` key state** — a state that blocks all operations and triggers immediate cascade-disable of the hierarchy.
-2. **RSA-2048 deprecation warning** — emit a warning when RSA-2048 keys are created; recommend RSA-3072+.
-3. **PQC key specs** — add ML-KEM, ML-DSA, SLH-DSA to `KeySpec` and implement in providers.
+1. **RSA-2048 deprecation warning** — emit a warning when RSA-2048 keys are created; recommend RSA-3072+.
+2. **PQC key specs** — add ML-KEM, ML-DSA, SLH-DSA to `KeySpec` and implement in providers.
 4. **Key archival** — consider adding an `Archived` state (verification-only, no encrypt/decrypt).
 
 #### FOSS or commercial concern?
@@ -488,14 +486,14 @@ NIST SP 800-57 Part 1 (Revision 5, current; Revision 6 in IPD as of December 202
 
 | Framework | Current Readiness | Primary Gaps | Effort to Close | Scope |
 |---|---|---|---|---|
-| **FIPS 140-3** | ⚠️ Partial (PKCS#11 path only) | BLAKE3 internal use; RustCrypto not validated; no self-tests | High (BLAKE3 migration or feature flag; CMVP validation or aws-lc-rs switch) | Both |
+| **FIPS 140-3** | ❌ Not validated | No CMVP-validated module; a backend certificate does not validate KeyRack; BLAKE3 internal use; RustCrypto not validated; no self-tests | High (BLAKE3 migration or feature flag; CMVP validation or aws-lc-rs switch) | Both |
 | **SOC 2 Type II** | ✅ Strong | Audit log signing for FOSS; policy documentation | Low–Medium | Primarily commercial |
 | **PCI-DSS v4.0** | ⚠️ Partial | Split knowledge/dual control; RSA-PSS absent | Medium (operational + HSM M-of-N) | Primarily commercial |
 | **HIPAA** | ✅ Strong | Audit log integrity for FOSS | Low | Both |
-| **GDPR** | ✅ Strong | Key destruction certificate; DPIA template | Low | Both |
+| **GDPR** | ⚠️ Partial | No tested erasure workflow; key destruction certificate; DPIA template | Medium | Both |
 | **eIDAS** | ❌ Significant gaps | RSA-PSS; SAM; QSCD certification; PQC | High (formal certification) | Commercial |
 | **Common Criteria** | ❌ Not evaluated | Formal Security Target; EAL evaluation; zeroization | Very High (formal evaluation) | Commercial |
-| **NIST SP 800-57** | ⚠️ Mostly aligned | Compromised state; RSA-2048 deprecation; PQC | Medium | Both |
+| **NIST SP 800-57** | ⚠️ Mostly aligned | RSA-2048 deprecation; PQC | Medium | Both |
 
 ---
 
@@ -1022,7 +1020,6 @@ The `KMS_PROVIDER_DENY` configuration (from `KEYRACK_SPEC.md` §6 invariant 11) 
 | # | Recommendation | Effort | Impact |
 |---|---|---|---|
 | H1 | Add FIPS build mode (`--features fips`) replacing BLAKE3 with SHA-256/SHA3-256 | High (LID migration) | Opens US federal market |
-| H2 | Add `Compromised` key state | Medium | NIST SP 800-57 alignment |
 | H3 | Emit RSA-2048 deprecation warning | Low | Forward-looking compliance |
 | H4 | Add audit log signing for FOSS deployments | Medium | SOC 2 / HIPAA audit trail integrity |
 | H5 | Explicitly authenticate full ciphertext header in AES-GCM AAD | Low–Medium | Defense-in-depth against header tampering |
