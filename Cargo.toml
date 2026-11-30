@@ -28,7 +28,7 @@ members = [
 edition = "2021"
 rust-version = "1.80"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/Keyrack-io/keyrack"
+repository = "https://github.com/KeyRack-io/keyrack-core"
 
 [workspace.dependencies]
 # Shared versions pinned here; crates reference via { workspace = true }

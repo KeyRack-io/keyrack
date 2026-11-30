@@ -1,0 +1,38 @@
+name: Commit trailers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  trailers:
+    name: Commit trailers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Reject tool co-author trailers
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            range="$HEAD^!"
+          else
+            range="$BASE..$HEAD"
+          fi
+          pattern='^co-authored-by:.*(cursor|claude|anthropic|copilot|openai|chatgpt|codex|gemini|grok|devin|aider)'
+          bad=$(git log --format='%H' "$range" | while read -r c; do
+            git log -1 --format='%B' "$c" | grep -Eiq "$pattern" && echo "$c"
+          done || true)
+          if [ -n "$bad" ]; then
+            echo "Remove tool Co-authored-by trailers from these commits:"
+            echo "$bad"
+            exit 1
+          fi

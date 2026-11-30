@@ -4,9 +4,15 @@ All notable changes to KeyRack will be documented in this file.
 
 ## [Unreleased]
 
-## [0.5.0] — Pending release tag
+## [0.5.0] — 2026-11-30
 
-Prepared release notes; the release date and immutable tag are pending.
+First release from `KeyRack-io/keyrack-core`, which starts from a single
+snapshot of the archived `KeyRack-io/keyrack` repository. Commits cited below
+resolve in the archived repository. Images are now published as
+`ghcr.io/keyrack-io/keyrack-core` and `ghcr.io/keyrack-io/keyrack-core-softhsm`.
+Documentation no longer includes compliance-control mappings or claims the
+code does not support.
+
 The eighteen workspace crates previously at 0.4.0 are now 0.5.0. The unpublished
 `keyrack-crypto-worker` and `keyrack-surface-contract` remain at 0.1.0; the
 unpublished examples and fuzz packages remain at 0.0.0.

@@ -218,7 +218,7 @@ KeyRack's core is open source under AGPL-3.0-or-later (the Protocol Buffers
 definitions and the client SDK are Apache-2.0). Commercial licensing is
 available for embedding without AGPL reciprocity.
 
-- **Repository:** [keyrack-oss](https://github.com/KeyRack-io/keyrack)
+- **Repository:** [keyrack-core](https://github.com/KeyRack-io/keyrack-core)
 - **Security model:** [`docs/compliance/CRYPTO_SECURITY_MODEL.md`](compliance/CRYPTO_SECURITY_MODEL.md)
 - **Compliance posture:** [`docs/compliance/COMPLIANCE_POSTURE.md`](compliance/COMPLIANCE_POSTURE.md)
 

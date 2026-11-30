@@ -37,7 +37,7 @@ spec:
       initContainers:
         - name: token-init
           # Replace with the published multi-arch digest before deployment.
-          image: ghcr.io/keyrack-io/keyrack-service-softhsm:edge
+          image: ghcr.io/keyrack-io/keyrack-core-softhsm:edge
           args: [init]
           securityContext:
             allowPrivilegeEscalation: false
@@ -50,7 +50,7 @@ spec:
             - {name: tmp, mountPath: /tmp}
       containers:
         - name: keyrack
-          image: ghcr.io/keyrack-io/keyrack-service-softhsm:edge
+          image: ghcr.io/keyrack-io/keyrack-core-softhsm:edge
           args: [serve]
           securityContext:
             allowPrivilegeEscalation: false
