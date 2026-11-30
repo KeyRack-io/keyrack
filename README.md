@@ -45,8 +45,8 @@ for changes and compatibility notes.
 Start the full stack (KeyRack service + Cedar PDP) with Docker Compose:
 
 ```bash
-git clone https://github.com/KeyRack-io/keyrack.git
-cd keyrack
+git clone https://github.com/KeyRack-io/keyrack-core.git
+cd keyrack-core
 docker compose up -d keyrack-service
 ```
 

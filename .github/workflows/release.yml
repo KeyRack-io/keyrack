@@ -12,7 +12,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: keyrack-io/keyrack-service
+  IMAGE_NAME: keyrack-io/keyrack-core
 
 jobs:
   e2e:
@@ -85,7 +85,7 @@ jobs:
       actions: read
       packages: write
     env:
-      SOFTHSM_IMAGE: ghcr.io/keyrack-io/keyrack-service-softhsm
+      SOFTHSM_IMAGE: ghcr.io/keyrack-io/keyrack-core-softhsm
     steps:
       # A short-SHA tag alone is not evidence that either native architecture
       # passed its image proof. Require the completed main workflow and take

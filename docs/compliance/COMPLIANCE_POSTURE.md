@@ -39,10 +39,9 @@ KeyRack's compliance posture is fundamentally determined by which cryptographic 
 
 ### PKCS#11 provider (production / regulated)
 
-- Key material lives in an HSM (Thales Luna, AWS CloudHSM, SoftHSM, etc.)
-- Cryptographic boundary is the HSM's FIPS 140-3 certificate
-- For non-exportable keys, KeyRack acts as an orchestrator — raw key material stays in the HSM
-- This is the path for FIPS, PCI-DSS, HIPAA, and SOC 2 deployments
+- Key material lives in a PKCS#11 token (SoftHSM is qualified in 0.5.0; hardware modules are configure-only until separately qualified)
+- For non-exportable keys, KeyRack acts as an orchestrator — raw key material stays in the token
+- Regulated deployments still require operational controls and assessments beyond KeyRack's software
 
 ### KMIP provider (HYOK / multi-cloud)
 
@@ -61,7 +60,7 @@ KeyRack's compliance posture is fundamentally determined by which cryptographic 
 | **SOC 2 Type II** | Trust services audit for SaaS/service providers. Relevant for commercial KeyRack offerings. |
 | **PCI-DSS v4.0** | Payment card industry standard. Relevant when KeyRack manages keys protecting cardholder data. |
 | **HIPAA** | US healthcare regulation. Relevant when KeyRack encrypts ePHI. |
-| **GDPR** | EU data protection. Relevant for crypto-shredding (right to erasure) and data protection by design. |
+| **GDPR** | EU data protection. Relevant for data protection by design and key lifecycle documentation. |
 | **NIST SP 800-57** | Key management best practices. The baseline reference for any KMS design. |
 | **eIDAS** | EU electronic signatures regulation. Relevant if KeyRack is used for qualified electronic signatures. |
 | **Common Criteria** | IT product security evaluation. Relevant for government procurement and formal certification. |
@@ -95,7 +94,7 @@ KeyRack's pluggable architecture means compliance assessments apply differently 
 
 ### Components that shift the compliance boundary
 
-- **`keyrack-pkcs11` / `keyrack-kmip`**: When deployed, these move the cryptographic boundary to the HSM. FIPS compliance depends on the HSM's certificate, not KeyRack's software.
+- **`keyrack-pkcs11` / `keyrack-kmip`**: When deployed, cryptographic operations run in the backend. KeyRack remains outside any CMVP boundary; a backend certificate does not validate KeyRack itself.
 - **Software provider**: When deployed, the entire cryptographic implementation is in-scope for compliance. This path cannot achieve FIPS compliance.
 
 ### Components that are operational concerns
@@ -113,8 +112,6 @@ BLAKE3 is used in `keyrack-core` for two purposes:
 
 BLAKE3 is *not* FIPS-approved. This means even PKCS#11 deployments cannot claim full FIPS compliance for the end-to-end system — the orchestration layer uses a non-approved hash function. However, BLAKE3 is not used for encryption, signing, or key material derivation. The security properties of the system do not depend on BLAKE3's FIPS status.
 
-A `--features fips` build flag that replaces BLAKE3 with SHA-256 or SHA3-256 is on the roadmap. This would require a LID migration (documented alias-based migration path exists).
-
 ---
 
 ## FOSS vs Commercial compliance split
@@ -126,7 +123,6 @@ A `--features fips` build flag that replaces BLAKE3 with SHA-256 or SHA3-256 is 
 | Audit event emission (NATS) | Yes | Yes |
 | PKCS#11 / KMIP HSM integration | Yes | Yes |
 | Cryptographic operations (AES-256-GCM, Ed25519, ECDSA, RSA) | Yes | Yes |
-| Crypto-shredding (GDPR Art. 17) | Yes | Yes |
 | High availability / clustering | No | `commercial:keyrack-ha` |
 | AWS KMS compatibility shim | No | `commercial:keyrack-aws-kms-shim` |
 | Management UI | No | `commercial:keyrack-ui` |
@@ -138,22 +134,8 @@ A `--features fips` build flag that replaces BLAKE3 with SHA-256 or SHA3-256 is 
 
 - **SOC 2 / HIPAA**: FOSS provides the technical controls. Every deployment gets a BLAKE3-chained audit trail whether or not signing is configured, so in-place tampering and interior deletion are detectable with no key. State the bounds when presenting this to an auditor: the chain does not establish *authorship*, because anyone able to rewrite the whole log can recompute every link from the edit point forward, and it does not detect tail-truncation, which needs an external anchor. `sign_audit_events: true` with a persistent signing key adds Ed25519 authorship on top and is what an auditor asking "prove KeyRack wrote this" needs — treat it as required, not optional, for a SOC 2 deployment. Commercial adds compliance documentation templates and the commercial receipt chain.
 - **PCI-DSS**: FOSS provides key lifecycle and HSM integration. Commercial adds compliance templates and potentially the HA deployment required for availability. Split knowledge / dual control is an HSM operational concern regardless.
-- **FIPS 140-3**: Same story for both — depends on the HSM certificate. The BLAKE3 internal usage affects both.
-- **GDPR**: FOSS crypto-shredding is the strongest feature. Commercial adds a key destruction certificate and DPIA template.
+- **FIPS 140-3**: KeyRack ships no CMVP-validated module; BLAKE3 in the orchestration layer blocks end-to-end FIPS compliance claims regardless of backend.
 - **eIDAS / Common Criteria**: Exclusively commercial concerns due to formal certification requirements.
-
----
-
-## Detailed control mappings
-
-Per-framework control mappings are available as CSV files in `docs/compliance/controls/`:
-
-- `fips-140-3.csv` — FIPS 140-3 cryptographic module requirements
-- `soc2-type2.csv` — SOC 2 Trust Services Criteria
-- `pci-dss-v4.csv` — PCI-DSS v4.0 key management controls
-- `hipaa.csv` — HIPAA Security Rule technical safeguards
-- `gdpr.csv` — GDPR Articles 17, 25, and 32
-- `nist-sp-800-57.csv` — NIST SP 800-57 key management lifecycle
 
 ---
 

@@ -184,7 +184,7 @@ docker compose down -v
 
 | Demo Simplification | Production Reality |
 |--------------------|--------------------|
-| SoftHSM in same container | Separate network-HSM (Thales Luna, AWS CloudHSM, etc.) |
+| SoftHSM in same container | Separate qualified hardware PKCS#11 backend |
 | Cache TTL = 10s | 60–300s based on SLA requirements |
 | Single PKCS#11 token | Per-tenant HSM partitions or separate appliances |
 | Permit-by-principal-UID policies | Attribute-based Cedar policies with entity stores |
