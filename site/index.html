@@ -136,7 +136,7 @@ footer p{font-size:0.8rem;color:var(--text-muted)}
 <header class="hero">
   <div class="container">
     <h1>Sovereign key management.<br><span>Your hardware. Your rules.</span></h1>
-    <p>KeyRack is an open-source key lifecycle coordination layer. It tracks key hierarchies, drives rotation, and delegates all cryptographic material to HSM backends. When backed by an HSM or Vault provider, raw key material never leaves the backend; the software provider holds key bytes in process memory (dev/test only).</p>
+    <p>KeyRack is an open-source key lifecycle coordination layer. It tracks key hierarchies, drives rotation, and delegates cryptographic operations to configurable backends. For non-exportable keys on PKCS#11 or Vault backends, raw key material stays in the backend; the software provider holds key bytes in process memory (dev/test only). SoftHSM is the qualified PKCS#11 token in 0.5.0.</p>
     <div class="hero-actions">
       <a href="#quickstart" class="btn btn-primary">Get Started</a>
       <a href="https://github.com/KeyRack-io/keyrack" class="btn btn-secondary">View on GitHub &#8599;</a>
@@ -161,11 +161,11 @@ footer p{font-size:0.8rem;color:var(--text-muted)}
       </div>
       <div class="value">
         <h3><span class="icon">&#9670;</span> Pluggable HSMs</h3>
-        <p>PKCS#11 (Thales, Entrust, YubiHSM, CloudHSM), KMIP for tenant-managed HSMs. Software provider for dev/test.</p>
+        <p>PKCS#11 (SoftHSM qualified in 0.5.0; other v2.40 modules configure-only), KMIP for tenant-managed HSMs. Software provider for dev/test.</p>
       </div>
       <div class="value">
         <h3><span class="icon">&#9670;</span> API Compatible</h3>
-        <p>AWS KMS API shim lets existing applications work without code changes. OpenStack Barbican shim for OpenStack environments.</p>
+        <p>Native gRPC and REST KMS APIs. AWS KMS and OpenStack Barbican compatibility shims are not shipped in this repository.</p>
       </div>
       <div class="value">
         <h3><span class="icon">&#9670;</span> Policy-driven</h3>

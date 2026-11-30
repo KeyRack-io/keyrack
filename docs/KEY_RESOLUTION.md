@@ -406,7 +406,7 @@ Keys at different levels can use different providers.
     └───────────────────┘
 
     Storage: 2 KeyRecord rows, different provider_class values
-    HSM: holds root material (never leaves hardware)
+    HSM: non-exportable root material stays in hardware
     Software: holds DEK material (in-process memory/disk)
 ```
 
