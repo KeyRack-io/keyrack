@@ -190,17 +190,14 @@ them locally, then decrypts on demand for display. See the file for full usage.
 | Storage | Mount the SQLite database on LUKS-encrypted storage or use dm-crypt. |
 | Audit | Enable file-based audit logging; forward logs to a central SIEM via syslog or NATS. |
 | Network | Segment the sensor VLAN from the KMS management interface. Only expose port 8080/50051 to the sensor subnet. |
-| Key material | The `software` provider holds key bytes in process memory (not in the DB). For hardware-backed keys, use a PKCS#11 or KMIP provider, or Parsec with the Pi's TPM (when supported). |
+| Key material | The `software` provider holds key bytes in process memory (not in the DB). For hardware-backed keys, use a PKCS#11 or KMIP provider. |
 | Updates | Pin the Docker image tag to a specific version; subscribe to KeyRack security advisories. |
 
 ## Next steps
 
-- **Key rotation**: Configure automatic rotation policies so sensor keys are cycled
-  periodically without downtime.
+- **Key rotation**: Use `RotateKey` or set rotation policies (`SetKeyRotationPolicy`); automatic scheduling is not implemented in 0.5.0.
 - **Audit streaming**: Point audit output at a NATS subject for real-time monitoring
   and alerting on anomalous access patterns.
-- **Parsec / TPM integration**: Once available, back the root wrapping key with the
-  Pi's hardware TPM via the Parsec provider for a stronger trust anchor.
 - **Upstream sync**: Connect this gateway instance to a central KeyRack (or
   cloud KMS) to replicate the key hierarchy and enable centralized revocation.
 - **Cedar policies**: Replace `always_allow` with fine-grained Cedar policies that

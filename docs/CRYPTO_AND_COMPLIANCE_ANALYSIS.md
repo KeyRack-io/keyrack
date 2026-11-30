@@ -39,7 +39,7 @@ KeyRack is an attribute-based key management service with a pluggable cryptograp
 
 **Key findings:**
 
-1. **FIPS 140-3 compliance is partial and provider-dependent.** The PKCS#11 path can achieve FIPS compliance if the underlying HSM holds a FIPS 140-3 certificate. The software provider uses non-validated RustCrypto crates and BLAKE3 (not FIPS-approved), which breaks FIPS compliance. The dual-hash strategy (BLAKE3 internal, SHA-256 on wire) is a pragmatic but incomplete bridge.
+1. **FIPS 140-3:** KeyRack ships no CMVP-validated module. PKCS#11 and KMIP backends may run in separately validated hardware, but KeyRack's orchestration layer (BLAKE3, RustCrypto on the software path) is not inside that boundary. The software provider is explicitly not FIPS-compliant.
 
 2. **The cryptographic algorithm choices are sound for a KMS in 2026**, with two notable exceptions: RSA PKCS#1v1.5 is included for legacy compatibility but should be flagged as deprecated, and the absence of RSA-PSS will draw scrutiny from auditors.
 
@@ -49,7 +49,7 @@ KeyRack is an attribute-based key management service with a pluggable cryptograp
 
 5. **Zeroization is inconsistent.** AES key material and Ed25519 keys are zeroized on drop, but ECDSA P-256 and RSA keys are not (RustCrypto types don't expose zeroization). This is acknowledged in code comments but would be flagged by any security auditor.
 
-6. **Compliance readiness varies.** KeyRack's architecture is well-suited for SOC 2, HIPAA, and GDPR (with its audit trail, access control, and crypto-shredding capabilities). PCI-DSS compliance requires operational controls (split knowledge, dual control) that are not purely software concerns. eIDAS and Common Criteria certification would require the HSM-backed deployment mode and formal evaluation processes.
+6. **Compliance readiness varies.** KeyRack's architecture supports audit trails and access control that auditors commonly evaluate, but published control mappings without test binding are not shipped in 0.5.0. PCI-DSS compliance requires operational controls (split knowledge, dual control) that are not purely software concerns. eIDAS and Common Criteria certification would require the HSM-backed deployment mode and formal evaluation processes.
 
 ---
 
@@ -81,9 +81,9 @@ BLAKE3 is **not** a FIPS-approved hash algorithm. FIPS-approved hash functions a
 | Encryption context hash (PDP wire) | SHA-256 (JCS canonical) | Yes | FIPS-compliant boundary |
 | RNG | `OsRng` (OS-provided CSPRNG) | Depends on OS | Linux: `/dev/urandom` seeded by DRBG |
 
-**Two-tier FIPS story:**
+**Deployment paths:**
 
-1. **PKCS#11 provider path (production):** Key material lives in an HSM. If the HSM holds a FIPS 140-3 certificate (e.g., Thales Luna, AWS CloudHSM), then the cryptographic boundary for key generation, encryption, signing, and decryption is FIPS-validated. For non-exportable keys, KeyRack acts as an orchestrator — raw key material stays in the HSM. This path is the strongest FIPS story.
+1. **PKCS#11 provider:** Key material for non-exportable keys stays in the token. SoftHSM is the qualified production software token in 0.5.0; other PKCS#11 modules are configure-only until qualified separately. KeyRack orchestration (LID derivation, header parsing) remains outside any HSM CMVP boundary.
 
 2. **Software provider path (dev/test):** Uses RustCrypto crates. No RustCrypto crate has undergone CMVP validation as of May 2026. The `aes-gcm` crate has received a security audit by NCC Group, but a security audit is not FIPS validation. This path is explicitly **not FIPS-compliant**.
 
@@ -105,11 +105,11 @@ BLAKE3 is **not** a FIPS-approved hash algorithm. FIPS-approved hash functions a
 
 3. **Add FIPS self-tests** — implement known-answer tests for each algorithm at startup. The `CryptoProvider` trait could include a `self_test()` method.
 
-4. **Document the FIPS boundary clearly** — the PKCS#11 provider delegates to a FIPS-validated module for all cryptographic operations. KeyRack's orchestration layer (LID derivation, header parsing) is outside the FIPS boundary. This is architecturally defensible if documented.
+4. **Document the FIPS boundary clearly** — distinguish backend cryptographic operations from KeyRack orchestration that uses BLAKE3.
 
 #### FOSS or commercial concern?
 
-**Both.** FIPS compliance is a deployment-mode question. FOSS users deploying KeyRack with SoftHSM in development don't need FIPS. Commercial deployments targeting US federal agencies or regulated industries (healthcare, finance) need the PKCS#11 path with a validated HSM. The BLAKE3 usage is a concern for both because it appears in the core library, not just the software provider.
+**Both.** BLAKE3 appears in the core library for all deployment modes, which blocks end-to-end FIPS compliance claims regardless of PKCS#11 backend.
 
 ---
 
@@ -140,7 +140,7 @@ For a KMS, the Security and Confidentiality criteria are primary. Auditors expec
 |---|---|---|
 | Key generation | `CryptoProvider::generate_key()` with OsRng | ✅ Implemented |
 | Key storage | HSM via PKCS#11/KMIP; software provider for dev | ✅ Architecture exists |
-| Key rotation | Versioned keys, cooperative rotation protocol, policy-driven auto-rotation | ✅ Implemented |
+| Key rotation | Versioned keys, cooperative rotation protocol; rotation policies persist, automatic scheduling not implemented | ✅ Implemented |
 | Key destruction | `destroy_key()` with zeroization; HSM destruction via provider | ✅ Implemented |
 | Key state machine | `creating → enabled ↔ disabled → pending_deletion → destroyed` | ✅ Implemented |
 | Audit trail | Every operation emits audit events via NATS; PDP authorization logged | ✅ Implemented |
@@ -279,7 +279,6 @@ GDPR does not mandate specific encryption algorithms but establishes principles 
 
 - **Article 5(1)(f)**: Appropriate security measures including encryption
 - **Article 32**: Encryption as a security measure; pseudonymization
-- **Article 17**: Right to erasure ("right to be forgotten") — achievable via crypto-shredding
 - **Article 25**: Data protection by design and by default
 - **Article 33–34**: Breach notification (encryption status affects notification requirements)
 - **Recital 83**: Encryption to ensure confidentiality
@@ -289,20 +288,10 @@ GDPR does not mandate specific encryption algorithms but establishes principles 
 | GDPR Principle | KeyRack Implementation | Status |
 |---|---|---|
 | Encryption at rest | AES-256-GCM | ✅ |
-| Crypto-shredding (Art. 17) | `destroy_key()` → HSM material erasure; cascade-disable for hierarchy | ✅ Strong |
 | Data protection by design | Mandatory encryption, fail-closed, PDP authorization | ✅ |
 | Identity tag isolation | Identity tags (potential PII) excluded from API responses | ✅ |
 | Encryption context opacity | AAD pre-image not stored; only BLAKE3 hash in header | ✅ |
 | Breach notification relevance | Encrypted data at rest reduces notification obligations | ✅ |
-
-**Crypto-shredding** is KeyRack's strongest GDPR story. When a tenant's root key is destroyed:
-
-1. All descendant keys become permanently unusable
-2. All data encrypted under the hierarchy becomes permanently unrecoverable
-3. The cascade-disable mechanism ensures immediate operational shutdown of the hierarchy
-4. HSM material is physically erased (hardware HSM) or zeroized (SoftHSM)
-
-This is a textbook implementation of GDPR-compliant right-to-erasure via cryptographic means.
 
 #### Where are the gaps?
 
@@ -319,7 +308,7 @@ This is a textbook implementation of GDPR-compliant right-to-erasure via cryptog
 
 #### FOSS or commercial concern?
 
-**Both.** GDPR applies to any organization processing EU personal data. The crypto-shredding capability is equally valuable in FOSS and commercial contexts.
+**Both.** GDPR applies to any organization processing EU personal data.
 
 ---
 

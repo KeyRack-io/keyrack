@@ -64,7 +64,7 @@ no hardware custody, and the construction is not formally verified. Neither
 profile enables customer-custody wrapping. The backend relationship operates in
 one of two modes:
 
-- **Custody / managed mode** — the database or application uses server-side Encrypt/Decrypt via KMIP; key material never leaves the HSM or Vault (e.g. MongoDB KMIP default). KeyRack holds only opaque handles.
+- **Custody / managed mode** — the database or application uses server-side Encrypt/Decrypt via KMIP; for non-exportable keys, key material stays in the HSM or Vault (e.g. MongoDB KMIP default). KeyRack holds only opaque handles.
 - **Sovereign / keystore mode** — for appliances that pull raw keys (MySQL/Percona, vSphere), KeyRack serves an exportable key. Material intentionally leaves the backend, so the value proposition is governance (hierarchy, policy, audit, per-key exportability), not "keys never leave."
 
 Disconnect the HSM and crypto operations against that backend fail immediately. The FOSS cache stores lifecycle metadata, not key material — disable propagates on the node without delay. Cross-node cache staleness in the commercial HA tier is bounded by a configurable TTL.
@@ -184,7 +184,7 @@ External Cedar Policy Decision Point (PDP) for fine-grained, policy-as-code acce
 
 ## Who Should Use KeyRack
 
-**Regulated industries** — Organizations under DORA, NIS2, HIPAA, PCI-DSS, or national data sovereignty requirements that need demonstrable key custody. KeyRack with a certified HSM provides the technical controls; the pluggable architecture keeps the compliance boundary clean.
+**Regulated industries** — Organizations under DORA, NIS2, HIPAA, PCI-DSS, or national data sovereignty requirements that need demonstrable key custody. KeyRack with a qualified backend (SoftHSM in 0.5.0) provides lifecycle and access-control primitives; assessments and operational controls remain the deployer's responsibility.
 
 **Multi-cloud platforms** — Teams running workloads across AWS, Azure, GCP, or private cloud that want a single KMS interface, a single key hierarchy, and a single audit trail instead of per-provider encryption silos.
 

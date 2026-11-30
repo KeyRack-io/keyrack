@@ -67,13 +67,6 @@ What ships today (see [OPERATOR.md → Multiple providers and routing](../OPERAT
 - **Per-version provider binding.** Each key *version* records its backend, so a
   single logical key can straddle two providers (old versions on A, new on B) —
   the foundation for re-key-style migration.
-- **Cross-provider `ReEncrypt`.** When source and destination keys live on
-  different providers, KeyRack decrypts on the source and re-encrypts on the
-  destination. Both same-provider and cross-provider paths currently expose
-  plaintext in service memory during decrypt-and-encrypt processing. This
-  migrates data ciphertext, not wrapped keys, and is not custody-preserving
-  wrapped-key transport.
-
 For non-extractable keys, migration requires generating new material at the
 destination and re-encrypting data, rather than copying the original key.
 Today applications can create a separate destination key and use data
@@ -88,7 +81,9 @@ builds on that.
 ## What is ready and what remains
 
 Core 0.5.0 includes multiple named providers, routing, per-version provider
-bindings and data `ReEncrypt` between existing Core-managed keys. SoftHSM is
+bindings, and same-provider data `ReEncrypt` between existing Core-managed keys.
+Cross-provider re-encryption and wrapped-key transport are not implemented.
+SoftHSM is
 a supported production software token, protected by storage permissions and
 its PIN, with no hardware boundary. Hardware HSMs over PKCS#11 are not yet
 qualified.
@@ -100,7 +95,6 @@ Remaining migration work includes:
 - Selecting a different provider during `RotateKey`; the operation currently
   uses the existing primary version's provider.
 - Orchestrating and verifying bulk data re-encryption before retiring old keys.
-- Cross-provider wrapped-key transport; data `ReEncrypt` does not provide it.
 
 Parent-child relationships recorded before 0.5.0 do not establish a wrapping
 chain. From 0.5.0, `CreateKey` with a
