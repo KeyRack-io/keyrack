@@ -32,7 +32,7 @@ PRs and on the release tag.
    git push origin vX.Y.Z      # use `pgit push` in this environment
    ```
 4. `release.yml` runs the E2E suite again as the gate, then promotes the existing
-   main-commit multi-arch image to `ghcr.io/keyrack-io/keyrack-service:X.Y.Z`
+   main-commit multi-arch image to `ghcr.io/keyrack-io/keyrack-core:X.Y.Z`
    (+ `:X.Y`). It does not rebuild the release image.
    A failed E2E **blocks** the publish.
 

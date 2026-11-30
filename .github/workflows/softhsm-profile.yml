@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  SOFTHSM_IMAGE: ghcr.io/keyrack-io/keyrack-service-softhsm
+  SOFTHSM_IMAGE: ghcr.io/keyrack-io/keyrack-core-softhsm
 
 jobs:
   controls:

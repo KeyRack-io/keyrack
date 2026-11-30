@@ -43,7 +43,7 @@ Ensure the Pi is reachable from your sensor network (e.g. static IP or mDNS).
 
 ```bash
 # Pull the multi-arch image (includes ARM64)
-docker pull ghcr.io/keyrack-io/keyrack-service:latest
+docker pull ghcr.io/keyrack-io/keyrack-core:latest
 
 # Create directories
 mkdir -p ~/keyrack/{config,data}
@@ -76,7 +76,7 @@ docker run -d \
   -v ~/keyrack/config:/etc/keyrack:ro \
   -v ~/keyrack/data:/data \
   -e KMS_BOOTSTRAP_TOKEN=my-secret-token \
-  ghcr.io/keyrack-io/keyrack-service:latest
+  ghcr.io/keyrack-io/keyrack-core:latest
 ```
 
 Verify it started:
@@ -95,8 +95,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source ~/.cargo/env
 
 # Clone and build
-git clone https://github.com/KeyRack-io/keyrack.git
-cd keyrack
+git clone https://github.com/KeyRack-io/keyrack-core.git
+cd keyrack-core
 cargo build --release -p keyrack-service
 
 # Copy binary
