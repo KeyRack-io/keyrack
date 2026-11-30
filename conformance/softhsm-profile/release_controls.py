@@ -47,7 +47,7 @@ def main():
     }
     artifact = {
         "schema": 1, "commit": sha,
-        "image": "ghcr.io/keyrack-io/keyrack-service-softhsm",
+        "image": "ghcr.io/keyrack-io/keyrack-core-softhsm",
         "platforms": ["linux/amd64", "linux/arm64"],
         "run_id": "123", "run_attempt": "2", "digest": "sha256:" + "b" * 64,
     }

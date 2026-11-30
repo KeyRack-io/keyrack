@@ -263,8 +263,6 @@ keyrack-service receives ScheduleKeyDeletion request
   → Cascade-disable triggers for all descendant keys
 ```
 
-Cascade-disable ensures that destroying a parent key immediately renders all descendant keys inoperable. This is the mechanism behind crypto-shredding for GDPR Article 17 compliance.
-
 ---
 
 ## PDP trust boundary

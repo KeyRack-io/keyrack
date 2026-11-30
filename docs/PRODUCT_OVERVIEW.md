@@ -38,7 +38,7 @@ rotation tooling. The capability gap is universal.
 | **Sovereign cloud providers** (European national clouds, Gaia-X) | FOSS core + commercial shims | Commercial |
 | **Platform integrators** (enterprise platforms) | FOSS core embedded as sidecar | AGPL-3.0 + commercial |
 | **Security-conscious enterprises** (healthcare, finance, defence) | FOSS core, self-hosted | AGPL-3.0 |
-| **IoT gateway operators** | FOSS core on ARM64, Parsec provider | AGPL-3.0 |
+| **IoT gateway operators** | FOSS core on ARM64 | AGPL-3.0 |
 
 ---
 
@@ -62,8 +62,8 @@ rotation tooling. The capability gap is universal.
 - Content-addressed key identity via Logical IDs (LIDs)
 - Full key state machine: Creating → Enabled ⇄ Disabled →
   PendingDeletion → Destroyed
-- Cascade disable: disable one key, all descendants instantly
-  become inoperable
+- Cascade disable: disable one key and every enabled descendant (disabled
+  keys remain decrypt-only)
 - LID aliasing for routing evolution stability
 
 **Cooperative Key Rotation**
@@ -89,7 +89,6 @@ rotation tooling. The capability gap is universal.
   HSMs over PKCS#11, including Thales, Entrust and Utimaco, are not yet qualified.
 - KMIP: remote HSM via standardized network protocol
 - Vault Transit: HashiCorp Vault-backed crypto operations
-- Parsec: IoT/embedded via PSA Crypto API (stub — integration pending)
 
 **Self-Describing Ciphertext**
 - Every ciphertext embeds key ID, version, algorithm, and encryption
@@ -216,7 +215,6 @@ not a Core 0.5.0 delivery or availability claim.
 | `keyrack-cli` | Admin CLI: lint, provision, migrate |
 | `keyrack-pkcs11` | PKCS#11 HSM provider |
 | `keyrack-kmip` | KMIP HSM provider |
-| `keyrack-parsec` | Parsec/PSA Crypto provider (IoT) |
 | `keyrack-sqlite` | SQLite storage backend |
 | `keyrack-postgres` | PostgreSQL storage backend |
 | `keyrack-nats` | NATS audit/event publisher |

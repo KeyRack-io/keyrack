@@ -111,13 +111,14 @@ commercial terms. To make that sustainable, all contributions require a
 the right to license your contribution under both the AGPL and commercial
 terms. You retain copyright to your contributions.
 
-Concretely:
+On your first pull request, the CLA check comments with instructions. Sign by
+replying to the pull request with exactly:
 
-1. Sign off every commit under the
-   [Developer Certificate of Origin](https://developercertificate.org/)
-   with `git commit -s`.
-2. Accept the [CLA](CLA.md) when prompted on your first pull request (entities
-   contributing on behalf of an employer should execute the corporate variant —
-   see the CLA for details).
+```text
+I have read the CLA Document and I hereby sign the CLA
+```
 
-Pull requests cannot be merged until the CLA is on file.
+Your signature is recorded once and covers later pull requests. If you
+contribute on behalf of an employer, the employer must agree to the CLA too;
+see the CLA for details. Pull requests cannot be merged until the CLA check
+passes.
