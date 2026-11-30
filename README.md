@@ -1,5 +1,11 @@
 # KeyRack
 
+> [!CAUTION]
+> **This repository is archived. Do not use this code.** It predates a
+> security audit and contains known issues. Development continues at
+> [KeyRack-io/keyrack-core](https://github.com/KeyRack-io/keyrack-core).
+> Commits here remain available for reference.
+
 **Sovereign key management with pluggable HSM backends.**
 
 KeyRack Core is an open-source key lifecycle service with gRPC and REST APIs,
